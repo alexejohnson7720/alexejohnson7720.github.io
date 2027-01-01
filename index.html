@@ -38,12 +38,50 @@
       line-height: 1.2;
       font-style: italic;
       color: #666;
-      margin: 0 0 1.5rem 0;
+      margin: 0 0 1.25rem 0;
     }
-    ul { list-style: none; padding: 0; }
-    li { margin: 1rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+    .filter-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      background: #f5f5f5;
+      color: #444;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      padding: 0.2rem 0.6rem;
+      cursor: pointer;
+    }
+    .filter-btn:hover {
+      border-color: #bbb;
+    }
+    .filter-btn.active {
+      background: #222;
+      color: #fff;
+      border-color: #222;
+    }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      margin: 0.9rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    .post-info {
+      display: flex;
+      flex-direction: column;
+    }
     a { color: #0a66c2; text-decoration: none; font-weight: bold; }
     a:hover { text-decoration: underline; }
+    .category-tag {
+      font-size: 0.78rem;
+      color: #777;
+    }
     .date { color: #666; font-size: 0.9rem; white-space: nowrap; }
   </style>
 </head>
@@ -69,11 +107,92 @@
 
   <p class="note">Note: Clicking a title automatically opens the PDF in a new tab.</p>
 
-  <ul>
-    <li>
-      <a href="posts/STAT764_Final_Report.pdf" target="_blank" rel="noopener noreferrer">NOURISH HEARTS - Multivariate Methods Project (NDSU)</a>
-      <span class="date">2027-01-01</span>
-    </li>
-  </ul>
+  <div class="filters" id="filters"></div>
+  <ul id="post-list"></ul>
+
+  <script>
+    // Add new PDFs here. They are automatically sorted newest-first
+    // and new categories automatically generate filter buttons.
+    const posts = [
+      {
+        title: "NOURISH HEARTS - Multivariate Methods Project (NDSU)",
+        file: "posts/STAT764_Final_Report.pdf",
+        date: "2027-01-01",
+        category: "Projects"
+      }
+      // Example for future entries (remember the comma after the previous }):
+      // {
+      //   title: "Cox Proportional-Hazards Worked Examples",
+      //   file: "posts/cox_examples.pdf",
+      //   date: "2027-02-10",
+      //   category: "Worked Examples"
+      // }
+    ];
+
+    const filtersEl = document.getElementById("filters");
+    const listEl = document.getElementById("post-list");
+    let activeCategory = "All";
+
+    // Sort newest-first using ISO 8601 date strings (YYYY-MM-DD)
+    posts.sort((a, b) => b.date.localeCompare(a.date));
+
+    const categories = ["All", ...new Set(posts.map(p => p.category))];
+
+    function renderFilters() {
+      filtersEl.textContent = "";
+      // Hide filter bar until you have more than one category
+      if (categories.length <= 2) return;
+
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderFilters();
+          renderPosts();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function renderPosts() {
+      listEl.textContent = "";
+      const visible = activeCategory === "All"
+        ? posts
+        : posts.filter(p => p.category === activeCategory);
+
+      visible.forEach(post => {
+        const li = document.createElement("li");
+
+        const info = document.createElement("div");
+        info.className = "post-info";
+
+        const link = document.createElement("a");
+        link.href = post.file;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = post.title;
+
+        const tag = document.createElement("span");
+        tag.className = "category-tag";
+        tag.textContent = post.category;
+
+        info.appendChild(link);
+        info.appendChild(tag);
+
+        const date = document.createElement("span");
+        date.className = "date";
+        date.textContent = post.date;
+
+        li.appendChild(info);
+        li.appendChild(date);
+        listEl.appendChild(li);
+      });
+    }
+
+    renderFilters();
+    renderPosts();
+  </script>
 </body>
 </html>
